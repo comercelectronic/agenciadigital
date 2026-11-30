@@ -11,6 +11,10 @@
 //   revisa (action: 'review') i l'alumne consulta l'estat (action: 'reviews'). La correcció
 //   automàtica la fa joc-correccio-background.js; la revisió del professor sempre la sobreescriu.
 //
+// - Diners del professor: el professor dona (o treu) diners a un alumne o a tot un grup (action: 'ajut').
+//   Es desen al registre de revisions de l'alumne (camp «ajuts») i el joc els cobra la propera vegada
+//   que consulta les revisions (cada ajut té un identificador i només es cobra un cop).
+//
 // Es desa a Netlify Blobs: magatzem 'joc-resultats' (resums) i 'joc-revisions'
 // (revisions del professor), amb la clau "<CLASSE>/<id de l'alumne>".
 const { getStore, connectLambda } = require('@netlify/blobs');
@@ -66,7 +70,7 @@ exports.handler = async function (event) {
   if (body.action === 'reviews') {
     if (!validStudent()) return json(400, { error: 'Alumne no vàlid.' });
     const rev = await revStore.get(`${body.classe}/${body.id}`, { type: 'json' }).catch(() => null);
-    return json(200, { reviews: (rev && rev.tasks) || {} });
+    return json(200, { reviews: (rev && rev.tasks) || {}, ajuts: (rev && rev.ajuts) || [] });
   }
 
   // A partir d'aquí, accions del professorat
@@ -85,7 +89,7 @@ exports.handler = async function (event) {
       const r = await store.get(b.key, { type: 'json' }).catch(() => null);
       if (!r) return null;
       const rev = await revStore.get(b.key, { type: 'json' }).catch(() => null);
-      return Object.assign(r, { revisions: (rev && rev.tasks) || {} });
+      return Object.assign(r, { revisions: (rev && rev.tasks) || {}, ajuts: (rev && rev.ajuts) || [] });
     }))).filter(Boolean);
     return json(200, { results });
   }
@@ -110,6 +114,23 @@ exports.handler = async function (event) {
     });
     await revStore.setJSON(key, rev);
     return json(200, { ok: true, review: rev.tasks[task] });
+  }
+
+  // Diners del professor per a un o més alumnes (import negatiu: en treu)
+  if (body.action === 'ajut') {
+    const imp = Math.round(Number(body.import));
+    if (!Number.isFinite(imp) || imp === 0 || Math.abs(imp) > 100000) return json(400, { error: 'L\'import ha de ser un nombre entre −100.000 i 100.000 €, diferent de 0.' });
+    const alumnes = Array.isArray(body.alumnes) ? body.alumnes : [];
+    if (!alumnes.length || alumnes.length > 200 || alumnes.some(a => !a || !CLASS_RE.test(String(a.classe || '')) || !ID_RE.test(String(a.id || '')))) return json(400, { error: 'Alumnes no vàlids.' });
+    const motiu = String(body.motiu || '').trim().slice(0, 140), at = new Date().toISOString();
+    const lot = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    await Promise.all(alumnes.map(async (a, i) => {
+      const key = `${a.classe}/${a.id}`;
+      const rev = (await revStore.get(key, { type: 'json' }).catch(() => null)) || { tasks: {} };
+      rev.ajuts = (rev.ajuts || []).concat({ id: `${lot}-${i}`, import: imp, motiu, at }).slice(-200);
+      await revStore.setJSON(key, rev);
+    }));
+    return json(200, { ok: true, n: alumnes.length, import: imp });
   }
 
   if (body.action === 'delete') {

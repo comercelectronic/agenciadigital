@@ -731,6 +731,7 @@
       case 'proj': return [String(fx.ref || '').startsWith('web-') ? 'web' : 'projecte', fx.ref];
       case 'world': return ['botiguer', fx.ref];
       case 'mercat': return ['mercat', fx.ref];
+      case 'professor': return ['altre', 'professor'];
       default: return S.cur && GD.chapters[S.cur.id] ? ['capitol', S.cur.id] : ['altre', fx.src || ''];
     }
   }
@@ -1899,20 +1900,39 @@
   }
 
   let lastReviewCheck = 0;
+  // Diners que dona (o treu) el professor des del panell: cada ajut es cobra un sol cop.
+  // Els d'abans de començar aquesta partida no compten (si l'alumne torna a començar, no els cobra dues vegades).
+  function cobraAjuts(ajuts) {
+    if (!S.ajuts) S.ajuts = {};
+    let fet = false;
+    for (const a of ajuts) {
+      if (!a || !a.id || S.ajuts[a.id] || !Number.isFinite(+a.import) || !+a.import) continue;
+      S.ajuts[a.id] = 1; fet = true;
+      if (S.started && Date.parse(a.at) < S.started) continue;
+      const imp = Math.round(+a.import), motiu = a.motiu ? ` («${String(a.motiu).slice(0, 140)}»)` : '';
+      const keep = RUN; RUN = null;
+      applyFx({ money: imp, fee: false, src: 'professor', ref: a.id, log: imp > 0 ? T('El professor li va donar {0}{1}.', [eur(imp), motiu]) : T('El professor li va treure {0}{1}.', [eur(-imp), motiu]), key: true }, true);
+      RUN = keep;
+      toast((imp > 0 ? T('💶 El professor t\'ha donat {0}', [eur(imp)]) : T('💸 El professor t\'ha tret {0}', [eur(-imp)])) + esc(motiu), imp > 0 ? 'good' : 'bad');
+    }
+    if (fet && $('#hud')) hud();
+    return fet;
+  }
   async function checkReviews(manual) {
-    if (!S || !S.classe || !S.proj) return;
+    if (!S || !S.classe) return;
+    if (!S.proj) S.proj = {};
     // Mentre hi ha correccions en curs es comprova sovint; després, cada minut per si el professor canvia alguna revisió
-    const waiting = GD.projects.some(p => projStatus(p) === 'sent') || GD.webLevels.some(L => webStatus(L) === 'sent'),
-      delivered = GD.projects.some(p => S.proj[p.id] && S.proj[p.id].v) || GD.webLevels.some(L => { const w = webState().levels[L.n]; return w && w.v; });
-    if (!manual && (!delivered || Date.now() - lastReviewCheck < (waiting ? 12000 : 60000))) return;
+    const waiting = GD.projects.some(p => projStatus(p) === 'sent') || GD.webLevels.some(L => webStatus(L) === 'sent');
+    // Cada minut (encara que no hi hagi entregues, per si el professor ha donat diners); sovint mentre hi ha correccions en curs
+    if (!manual && Date.now() - lastReviewCheck < (waiting ? 12000 : 60000)) return;
     lastReviewCheck = Date.now();
-    let reviews;
+    let reviews, ajuts;
     try {
       const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reviews', classe: S.classe, id: S.player.id }) });
       if (!res.ok) throw new Error('Error ' + res.status);
-      reviews = (await res.json()).reviews || {};
+      const j = await res.json(); reviews = j.reviews || {}; ajuts = Array.isArray(j.ajuts) ? j.ajuts : [];
     } catch (e) { if (manual) toast(T('No s\'han pogut comprovar les revisions. Torna-ho a provar més tard.'), 'bad'); return; }
-    let changed = false;
+    let changed = cobraAjuts(ajuts);
     for (const p of GD.projects) {
       const r = S.proj[p.id], rv = reviews[p.id];
       // Si el servei d'IA ha fallat, es torna a demanar la correcció (fins a 3 vegades, cada 5 minuts)

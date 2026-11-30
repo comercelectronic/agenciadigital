@@ -176,7 +176,7 @@
     const list = [...rows.values()];
     const col = COLS.find(c => c[0] === sortKey) || COLS[1];
     list.sort((a, b) => { const x = col[2](a), y = col[2](b); return (x > y ? 1 : x < y ? -1 : fullName(a).localeCompare(fullName(b))) * sortDir; });
-    $('#csv').disabled = !list.length; $('#csvTemari').disabled = !list.length;
+    $('#csv').disabled = !list.length; $('#csvTemari').disabled = !list.length; $('#ajutTots').disabled = !list.some(r => r._font === 'servidor');
     const avg = (f) => { const v = list.map(f).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : '—'; };
     $('#stats').innerHTML = list.length ? `
       <div class="metric"><small>${T("Alumnes")}</small><b>${list.length}</b></div>
@@ -204,7 +204,7 @@
           <td>${r.liquiditat != null ? r.liquiditat.toLocaleString(LOCALE) + ' €' : '—'}</td>
           <td>${esc(r.final ? r.final.replace(/^\S+ \d — /, '') : '—')}</td>
           <td><small>${dateTxt(r.actualitzat)}</small></td>
-          <td style="white-space:nowrap"><button class="btn small" data-detail="${esc(k)}">${T("Detall")}</button> ${r._font === 'servidor' ? `<button class="btn small danger" data-del="${esc(k)}" title="Esborrar">✕</button>` : ''}</td>
+          <td style="white-space:nowrap"><button class="btn small" data-detail="${esc(k)}">${T("Detall")}</button> ${r._font === 'servidor' ? `<button class="btn small" data-ajut="${esc(k)}" title="${esc(T('Donar diners'))}">💶</button> ` : ''}${r._font === 'servidor' ? `<button class="btn small danger" data-del="${esc(k)}" title="Esborrar">✕</button>` : ''}</td>
         </tr>`;
       }).join('')}</tbody>`;
   }
@@ -236,6 +236,9 @@
       <table class="tbl"><thead><tr><th>${T('Nivell')}</th><th>${T('Encàrrec')}</th><th>${T('Plataforma')}</th><th>${T('Enllaç')}</th><th>${T('Nota')}</th></tr></thead><tbody>
         ${GD.webLevels.map(L => { const w = (r.webs || {})[L.n]; return `<tr><td>${L.n}</td><td>${esc(L.title)}${w && w.reflection ? `<br><small class="muted">${esc(w.reflection)}</small>` : ''}${w && w.note ? `<br><small>📝 ${esc(w.note)}</small>` : ''}${dueTag(r, 'web-' + L.n)}</td><td>${w ? esc(GD.webPlatforms[w.platform] ? GD.webPlatforms[w.platform].n : w.platform) : '—'}</td><td>${w ? `<a href="${/^https?:\/\//i.test(w.url) ? esc(w.url) : '#'}" target="_blank" rel="noopener">${esc(w.url)}</a>${w.reachable === false ? ' ⚠️' : ''}` : '—'}</td><td>${(() => { const rv = (r.revisions || {})['web-' + L.n]; return rv && rv.status ? `<b>${rv.grade != null ? rv.grade : '—'}</b> ${rv.status === 'approved' ? '✅' : '✏️'}${rv.by === 'auto' ? ' 🤖' : ''}` : w && w.v ? '⏳' : '—'; })()}</td></tr>`; }).join('')}
       </tbody></table>
+      <h4>${T('💶 Diners del professor')}</h4>
+      ${(r.ajuts || []).length ? `<table class="tbl"><tbody>${r.ajuts.slice().reverse().map(a => `<tr><td>${dateTxt(a.at)}</td><td><b>${a.import > 0 ? '+' : ''}${a.import.toLocaleString(LOCALE)} €</b></td><td>${esc(a.motiu || '—')}</td></tr>`).join('')}</tbody></table>` : `<p class="small muted">${T('Encara no li has donat diners.')}</p>`}
+      ${r._font === 'servidor' ? `<div class="row-btns" style="justify-content:flex-start"><button class="btn small" data-ajut="${esc(k)}">💶 ${T('Donar diners')}</button></div>` : ''}
       <h4>${T("🛒 Millores de l'agència")}</h4>
       <p class="small">${(r.millores || []).map(id => { const u = GD.upgradeById(id); return u ? `${u.i} ${esc(u.n)}` : esc(id); }).join(' · ') || '—'}</p>
       ${r.fallides ? `<p class="small err">💸 ${T('Fallides: {0}', [r.fallides])}${(r.fallidesDetall || []).map(f => ` · ${T('setmana {0}, nivell {1}', [f.setmana, f.nivell])}`).join('')}</p>` : ''}
@@ -248,6 +251,40 @@
     document.body.appendChild(d);
     d.querySelector('#close').onclick = () => d.remove();
     d.onclick = (e) => { if (e.target === d) d.remove(); };
+  }
+
+  /* ===== Diners del professor ===== */
+  // Dona (o treu, amb un import negatiu) diners a un alumne o a tots els alumnes de la llista. El joc els cobra en uns minuts.
+  function ajutModal(keys) {
+    const list = keys.map(k => rows.get(k)).filter(r => r && r._font === 'servidor');
+    if (!list.length) return;
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = `<div class="modal-box"><h3>💶 ${list.length === 1 ? T('Donar diners a {0}', [esc(fullName(list[0]))]) : T('Donar diners a {0} alumnes', [list.length])}</h3>
+      <p class="small muted">${T('Els rebran al joc la propera vegada que l\'obrin (en un minut si ja hi són), amb un avís i una línia a l\'historial. Un import negatiu en treu.')}</p>
+      <label class="small">${T('Import (€)')}<input class="inp" id="ajImp" type="number" step="10" min="-100000" max="100000" value="500"></label>
+      <div class="row-btns" style="justify-content:flex-start;margin:0 0 10px">${[100, 250, 500, 1000, 2000].map(v => `<button class="btn small" data-v="${v}">${v.toLocaleString(LOCALE)} €</button>`).join('')}</div>
+      <label class="small">${T('Motiu (el veurà l\'alumne)')}<input class="inp" id="ajMot" maxlength="140" placeholder="${esc(T('Per exemple: Premi a la millor campanya de la classe'))}"></label>
+      ${list.length > 1 ? `<p class="small">${list.map(r => esc(fullName(r))).join(', ')}</p>` : ''}
+      <p class="err small" id="ajErr"></p>
+      <div class="row-btns"><button class="btn" id="ajNo">${T('Cancel·lar')}</button><button class="btn primary" id="ajOk">💶 ${T('Enviar')}</button></div></div>`;
+    document.body.appendChild(d);
+    const imp = d.querySelector('#ajImp'); imp.focus(); imp.select();
+    d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { imp.value = b.dataset.v; });
+    d.querySelector('#ajNo').onclick = () => d.remove();
+    d.onclick = (e) => { if (e.target === d) d.remove(); };
+    d.querySelector('#ajOk').onclick = async (e) => {
+      const v = Math.round(Number(imp.value)), motiu = d.querySelector('#ajMot').value.trim();
+      if (!Number.isFinite(v) || !v || Math.abs(v) > 100000) { d.querySelector('#ajErr').textContent = T('Escriu un import entre −100.000 i 100.000 €, diferent de 0.'); return; }
+      if (list.length > 1 && !confirm(T('Segur que vols enviar {0} a cada un dels {1} alumnes?', [v.toLocaleString(LOCALE) + ' €', list.length]))) return;
+      e.target.disabled = true;
+      try {
+        await api({ action: 'ajut', password: $('#pw').value, import: v, motiu, alumnes: list.map(r => ({ classe: r.classe, id: r.id })) });
+        const at = new Date().toISOString();
+        list.forEach(r => { r.ajuts = (r.ajuts || []).concat({ id: 'local-' + at, import: v, motiu, at }); });
+        d.remove(); document.querySelectorAll('.modal').forEach(m => m.remove());
+        toast(list.length === 1 ? T('💶 Enviat: {0} a {1}', [v.toLocaleString(LOCALE) + ' €', esc(fullName(list[0]))]) : T('💶 Enviat: {0} a {1} alumnes', [v.toLocaleString(LOCALE) + ' €', list.length]), 'good');
+      } catch (err) { e.target.disabled = false; d.querySelector('#ajErr').textContent = err.message; }
+    };
   }
 
   async function api(body) {
@@ -543,6 +580,8 @@
     const th = e.target.closest('th[data-sort]');
     if (th) { if (sortKey === th.dataset.sort) sortDir *= -1; else { sortKey = th.dataset.sort; sortDir = 1; } render(); return; }
     const det = e.target.closest('[data-detail]'); if (det) { detail(det.dataset.detail); return; }
+    const aj = e.target.closest('[data-ajut]'); if (aj) { ajutModal([aj.dataset.ajut]); return; }
+    if (e.target.closest('#ajutTots')) { ajutModal([...rows.keys()]); return; }
     const rvb = e.target.closest('[data-review]');
     if (rvb) { const [k, pid] = rvb.dataset.review.split('|'); document.querySelectorAll('.modal').forEach(m => m.remove()); reviewModal(k, pid); return; }
     const del = e.target.closest('[data-del]');
