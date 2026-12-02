@@ -7133,4 +7133,6 @@ Object.assign(I18N, {
 "1y748sc": "Reward for the {0} Comerçmons already caught: {1}.",
 "113f9mo": "🐾 Catching Comerçmons now pays: you get {0} for the {1} you already had.",
 "x5hkee": "Throughout the game, some of the agency's clients will ask you for real work: a short marketing plan or the ad pieces for a campaign. You make them in Canva and hand them in from the game before your group's deadline.",
+"wn9hk5": "The deadline for “{0}” has been extended: the client gives you back {1}.",
+"dnumwg": "📅 The deadline for “{0}” has been extended to {1}: you get {2} back.",
 });

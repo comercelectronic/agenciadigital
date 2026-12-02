@@ -1650,6 +1650,18 @@
     const g = S && S.classe && GD.entregues && GD.entregues[S.classe]; if (!g) return [];
     if (!S.late) S.late = {};
     const now = Date.now(), out = [];
+    // Si el professor allarga un termini, es retorna la penalització que s'havia aplicat abans de la data nova
+    let retorn = false;
+    Object.keys(S.late).forEach(id => {
+      const L = S.late[id], due = dueOf(id), t = GD.gradableById(id);
+      if (!L || !due || !t || !(Date.parse(L.at) <= due)) return;
+      delete S.late[id]; retorn = true;
+      const keep = RUN; RUN = null;
+      applyFx({ money: L.fine || 0, fee: false, src: 'termini', ref: id, rep: -ENT().rep, trust: t.who ? { [t.who]: -ENT().trust } : null, log: T('El termini de «{0}» s\'ha allargat: el client et retorna {1}.', [txt(t.title), eur(L.fine || 0)]), key: true }, true);
+      RUN = keep;
+      toast(T('📅 El termini de «{0}» s\'ha allargat fins al {1}: et retornen {2}.', [txt(t.title), dueTxt(due), eur(L.fine || 0)]), 'good');
+    });
+    if (retorn) { save(); queueSync(); }
     Object.keys(g).forEach((id, i) => {
       const t = GD.gradableById(id), due = dueOf(id);
       if (!t || !due || S.late[id] || now <= due) return;
