@@ -480,10 +480,9 @@
     const idx = st.chapters.indexOf(chId);
     const prevStage = GD.stages.find(s => s.id === ch.stage - 1);
     if (prevStage && !prevStage.chapters.every(c => S.done[c])) return 'locked';
-    if (S.level < st.minLevel && idx === 0) return 'level';
     if (idx > 0 && !S.done[st.chapters[idx - 1]]) return 'locked';
-    if (projGate(chId)) return 'proj';
-    if (S.level < st.minLevel) return 'level';
+    // Joc lliure: els capítols només segueixen l'ordre de la història. No calen nivell, projectes entregats
+    // ni Comerçmons (els projectes es poden entregar quan es vulgui, dins del termini del grup).
     return 'open';
   }
 
@@ -1683,7 +1682,7 @@
     if (r.review && r.review.status === 'changes' && r.review.v >= r.v) return 'changes';
     return 'sent';
   }
-  // Projecte que cal haver entregat per poder jugar aquest capítol. No cal esperar la revisió:
+  // Projecte del capítol anterior encara no entregat (ja no bloqueja: chapterState no el fa servir). No cal esperar la revisió:
   // la IA el corregeix de seguida i, si cal millorar-lo, l'alumne rep un avís però pot continuar.
   function projGate(chId) {
     const i = CH_ORDER.indexOf(chId);

@@ -7045,4 +7045,5 @@ Object.assign(I18N, {
 "qzs7mv": "Cada Comerçmon que captures aumenta este pago.",
 "1y748sc": "Recompensa por los {0} Comerçmons que ya había capturado: {1}.",
 "113f9mo": "🐾 Ahora capturar Comerçmons da dinero: cobras {0} por los {1} que ya tenías.",
+"x5hkee": "A lo largo del juego, algunos clientes de la agencia te pedirán trabajos reales: un plan de marketing corto o las piezas publicitarias de una campaña. Los haces en Canva y los entregas desde el juego antes de la fecha límite de tu grupo.",
 });

@@ -1,12 +1,12 @@
 /* Agència Digital — Projectes reals: lliuraments que l'alumne fa de veritat i que el professorat revisa.
    Simplificats: dos plans de màrqueting curts (2 a 4 pàgines de Canva) i quatre campanyes on només s'entreguen les peces de Canva.
-   Cada projecte s'activa en acabar el capítol «after» i cal entregar-lo per jugar el capítol següent. La IA el corregeix i el professor
+   Cada projecte s'activa en acabar el capítol «after». No bloqueja la campanya: s'entrega dins del termini del grup. La IA el corregeix i el professor
    en revisa la nota; si cal millorar-lo, l'alumne rep un avís però no queda bloquejat.
    La guia completa de cada projecte es pot consultar a guia.html. */
 window.GD = window.GD || {};
 
 GD.projGuide = {
-  intro: T("Al llarg del joc, alguns clients de l'agència et demanaran feines reals: un pla de màrqueting curt o les peces publicitàries d'una campanya. Les fas a Canva i les entregues per continuar la campanya."),
+  intro: T("Al llarg del joc, alguns clients de l'agència et demanaran feines reals: un pla de màrqueting curt o les peces publicitàries d'una campanya. Les fas a Canva i les entregues des del joc abans de la data límit del teu grup."),
   how: [
     { h: T("1. Llegeix l'encàrrec"), d: T("Cada projecte diu exactament quines pàgines o quines peces cal fer i per a quin client. Fes servir el que has descobert jugant: el problema, el públic, el pressupost i el to de la marca.") },
     { h: T("2. Fes-ho a Canva"), d: T("Plans: una presentació de 2 a 4 pàgines amb el més important, en frases curtes, taules i imatges. Campanyes: només les peces (publicacions, històries, anuncis, cartells), amb la mida de cada xarxa i sense textos que les expliquin.") },
