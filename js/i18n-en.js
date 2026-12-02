@@ -7126,4 +7126,10 @@ Object.assign(I18N, {
 "1b7g0ux": "Are you sure you want to send {0} to each of the {1} students?",
 "4uzc17": "💶 Sent: {0} to {1}",
 "ki3l34": "💶 Sent: {0} to {1} students",
+"1kawn10": "Reward for catching {0}: {1}.",
+"1s4yayw": "🐾 {0} joins the agency: +{1}, and projects and websites now pay you {2}% more.",
+"4iwxgi": "Includes a {0}% bonus for the {1} Comerçmons you have.",
+"qzs7mv": "Every Comerçmon you catch increases this payment.",
+"1y748sc": "Reward for the {0} Comerçmons already caught: {1}.",
+"113f9mo": "🐾 Catching Comerçmons now pays: you get {0} for the {1} you already had.",
 });

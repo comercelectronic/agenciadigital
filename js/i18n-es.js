@@ -7039,4 +7039,10 @@ Object.assign(I18N, {
 "1b7g0ux": "¿Seguro que quieres enviar {0} a cada uno de los {1} alumnos?",
 "4uzc17": "💶 Enviado: {0} a {1}",
 "ki3l34": "💶 Enviado: {0} a {1} alumnos",
+"1kawn10": "Recompensa por capturar a {0}: {1}.",
+"1s4yayw": "🐾 {0} se une a la agencia: +{1} y ahora los proyectos y las webs te pagan un {2} % más.",
+"4iwxgi": "Incluye un plus del {0} % por los {1} Comerçmons que tienes.",
+"qzs7mv": "Cada Comerçmon que captures aumenta este pago.",
+"1y748sc": "Recompensa por los {0} Comerçmons que ya había capturado: {1}.",
+"113f9mo": "🐾 Ahora capturar Comerçmons da dinero: cobras {0} por los {1} que ya tenías.",
 });

@@ -132,13 +132,14 @@ Pestanya 📋 **Projectes**: 6 lliuraments de feina real, tots fets a **Canva** 
 - **Professorat:** al panell apareix «Projectes per revisar». Cada revisió mostra l'enllaç, el resum, els criteris d'avaluació (els que no es marquen s'afegeixen als comentaris), comentaris i nota opcional de 0 a 10. Es pot aprovar o demanar canvis; l'alumne ho veu al joc i ho pot tornar a entregar. Els estats i les notes surten al CSV.
 - Contingut a `js/data-projects.js`; revisions a Netlify Blobs (`joc-revisions`).
 
-## Comerçmons obligatoris
+## Comerçmons: opcionals i amb recompensa
 
-Els Comerçmons i les agències rivals formen part de la campanya i s'han de fer gradualment:
+Capturar Comerçmons i guanyar les agències rivals **no és obligatori** per avançar a la campanya ni per fer els projectes. Capturar-los dona:
 
-- **Per començar una etapa** cal haver guanyat les agències rivals de les etapes anteriors i haver capturat tots els Comerçmons que ja confien en tu (condició complerta) i que viuen en zones obertes.
-- **Per jugar el capítol final (8.2)** calen les 8 agències rivals i els 37 Comerçmons. Els llegendaris Globàlia i Líderax es poden capturar en acabar el capítol 8.1.
-- La pestanya Campanya i l'objectiu del món diuen exactament què falta (`cmPendents` a `js/game.js`; les zones s'obren segons `GD.cmZoneRules` a `js/data-mon-world.js`).
+- **Diners** en cada captura, segons la raresa (`GD.CM.CAPTURE_MONEY` a `js/data-comercmons.js`: de 150 € un de comú a 1.500 € un de llegendari).
+- **Un plus als pagaments de projectes i webs**: un 2 % per cada Comerçmon que tens, fins a un 30 % (`PROJ_BONUS_PER` i `PROJ_BONUS_MAX`). Es veu a la fitxa de cada encàrrec i s'aplica quan s'aprova. No canvia la nota del professor.
+
+Les zones del món s'obren segons `GD.cmZoneRules` a `js/data-mon-world.js`.
 
 ## Llibreta de clients
 

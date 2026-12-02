@@ -796,8 +796,6 @@
       const p = API.projGate(gc), h = HOME[p.who] || ['oficina', 7, 4, 'down'];
       return { kind: 'proj', id: p.id, who: p.who, map: h[0], x: h[1], y: h[2], status: API.projStatus(p), text: T_('Projecte real: {0}', [API.txt(p.title)]) };
     }
-    const cc = ids.find(c => API.chapterState(c) === 'cm');
-    if (cc) { const f = API.cmPendents(cc)[0]; return { kind: 'cm', id: cc, text: T_('Comerçmons: {0}', [f ? f.text : '']) }; }
     const lv = ids.find(c => API.chapterState(c) === 'level');
     if (lv) return { kind: 'level', id: lv, text: T_('Arriba al nivell {0} per continuar: fes projectes reals i ajuda els botiguers de Vic.', [GD.stages[GD.chapters[lv].stage - 1].minLevel]) };
     return null;

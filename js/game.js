@@ -44,7 +44,7 @@
       v: 1, agency: T('Píxel d\'Osona'), profile: null,
       player: { id: uid(), name: 'Pau', surname: 'Riera', g: 'm', look: Object.assign({}, ART.PLAYER_DEFAULT) },
       classe: '', quizLog: {}, syncPending: false, lastSync: 0, web: { platforms: [], levels: {} }, proj: {}, upgrades: {},
-      level: 1, xp: 0, sp: 0, prog: 5,
+      level: 1, xp: 0, sp: 0, prog: 5, cmPagat: true,
       skills: { estrategia: 0, creativitat: 0, analitica: 0, comercial: 0, gestio: 0 },
       money: 3000, reserve: 0, week: 1, rep: 5,
       trust: { carme: 0, miquel: 0, julia: 0, berta: 0, quim: 0, laia: 0 },
@@ -482,7 +482,6 @@
     if (prevStage && !prevStage.chapters.every(c => S.done[c])) return 'locked';
     if (S.level < st.minLevel && idx === 0) return 'level';
     if (idx > 0 && !S.done[st.chapters[idx - 1]]) return 'locked';
-    if (cmPendents(chId).length) return 'cm';
     if (projGate(chId)) return 'proj';
     if (S.level < st.minLevel) return 'level';
     return 'open';
@@ -500,11 +499,6 @@
           <span class="nm-txt"><small>${T("Següent missió · Capítol")} ${next}</small><b>${txt(GD.chapters[next].title)}</b><i>${txt(GD.chapters[next].blurb || '')}</i></span>
           <span class="nm-go">▶</span></button>` : ''}
       ${!next && !S.ending ? (() => {
-        const cc = Object.keys(GD.chapters).find(c => chapterState(c) === 'cm');
-        if (cc) { const f = cmPendents(cc); return `<div class="card cm-gate"><h3>🐾 ${cc === FINAL_CH ? T('Per jugar el capítol final') : T('Per començar l\'etapa {0}', [GD.chapters[cc].stage])}</h3>
-          <p class="small">${T('Les agències rivals i els Comerçmons formen part de la campanya: no pots avançar deixant-los enrere.')}</p>
-          <ul class="cm-cond">${f.slice(0, 12).map(x => `<li>${x.kind === 'gym' ? '🏅' : x.kind === 'cmLock' ? '🔒' : '🎯'} ${esc(x.text)}</li>`).join('')}${f.length > 12 ? `<li>${T('… i {0} més', [f.length - 12])}</li>` : ''}</ul>
-          <div class="row-btns"><button class="btn primary" data-tab="comercdex">${T('🐾 Obrir la Comerçdex')}</button><button class="btn" data-act="world">${T('🗺️ Sortir al món')}</button></div></div>`; }
         const gc = Object.keys(GD.chapters).find(c => chapterState(c) === 'proj'), gp = gc && projGate(gc);
         if (!gp) return `<div class="card warn">${levelHint()}</div>`;
         const ps = projStatus(gp);
@@ -816,9 +810,8 @@
   const passedLessons = () => Object.keys(S.lessons || {}).filter(lessonPassed);
   const stageDone = (n) => { const st = GD.stages.find(s => s.id === n); return !!st && st.chapters.every(c => S.done[c]); };
 
-  // Comerçmons obligatoris i graduals: per començar una etapa cal haver guanyat les agències rivals de les etapes
-  // anteriors i haver capturat tots els Comerçmons que ja confien en tu. Per jugar el capítol final, totes les
-  // agències i tots els Comerçmons.
+  // Comerçmons pendents (agències rivals i Comerçmons que ja confien en tu). Ja no bloquegen la campanya:
+  // capturar-los és opcional i dona diners i un plus als pagaments de projectes i webs (cmProjBonus).
   const FINAL_CH = (() => { const st = GD.stages[GD.stages.length - 1]; return st.chapters[st.chapters.length - 1]; })();
   function cmPendents(chId) {
     const ch = GD.chapters[chId]; if (!ch) return [];
@@ -976,6 +969,16 @@
     if (st.team.length < CMC().TEAM_SIZE) st.team.push(id);
     S.history.push({ ch: '-', week: S.week, t: T('Va capturar {0}.', [GD.cmById(id).forms[0].name]), key: true });
   }
+  // Recompensa d'una captura: diners segons la raresa (el plus als projectes es calcula amb cmProjBonus)
+  function cmReward(sp) {
+    const m = (CMC().CAPTURE_MONEY || {})[sp.rarity] || 0;
+    const keep = RUN; RUN = null;
+    if (m) applyFx({ money: m, fee: false, src: 'cm', ref: sp.id, log: T('Recompensa per capturar {0}: {1}.', [sp.forms[0].name, eur(m)]) }, true);
+    RUN = keep;
+    toast(T('🐾 {0} s\'uneix a l\'agència: +{1} i ara els projectes i les webs et paguen un {2} % més.', [sp.forms[0].name, eur(m), cmProjBonus()]), 'good');
+  }
+  // Plus als pagaments de projectes i webs: un tant per cent per cada Comerçmon que tens, amb un màxim
+  function cmProjBonus() { return S && S.cm ? Math.min(CMC().PROJ_BONUS_MAX || 0, cmOwnedCount() * (CMC().PROJ_BONUS_PER || 0)) : 0; }
   function cmTrain(id) {
     const m = cmOwned(id), sp = GD.cmById(id); if (!m) return;
     if (m.trained === today()) { toast(T('Ja ha entrenat avui. Torna demà!')); return; }
@@ -1177,7 +1180,7 @@
         if (!catchable) return fin({ gone: true });
         cmQuizModal(sp, 0, T('Repte de captura: {0}', [sp.forms[0].name]), T('Respon bé aquesta pregunta per convèncer-lo que s\'uneixi a la teva agència.'), (ok) => {
           if (!ok) { st.escape[id] = Date.now() + CMC().ESCAPE_MS; toast(T('{0} s\'ha escapat. Repassa i torna-ho a provar d\'aquí a una hora.', [sp.forms[0].name]), 'bad'); return fin({ gone: true }); }
-          cmGet(id); save(); queueSync();
+          cmGet(id); cmReward(sp); save(); queueSync();
           cmCaptureAnim(sp, () => fin({ gone: true, caught: true }));
         });
       });
@@ -1584,6 +1587,7 @@
   // Pagament segons la nota: «import màxim × nota ÷ 10». Si la nota puja, es cobra la diferència; mai es treu res.
   const payBox = (max, paid) => max > 0 ? `<div class="pay-box">💶 <b>${T('Pagament: fins a {0}', [eur(max)])}</b>
       <span class="small">${T('Cobraràs segons la nota: amb un 5 → {0} · amb un 7 → {1} · amb un 10 → {2}. Si la nota puja, cobres la diferència.', [eur(GD.payFor(max, 5)), eur(GD.payFor(max, 7)), eur(max)])}</span>
+      ${cmProjBonus() ? `<span class="small">🐾 ${T('Inclou un plus del {0} % pels {1} Comerçmons que tens.', [cmProjBonus(), cmOwnedCount()])}</span>` : `<span class="small">🐾 ${T('Cada Comerçmon que captures augmenta aquest pagament.')}</span>`}
       ${paid > 0 ? `<span class="paid">✅ ${T('Has cobrat {0}.', [eur(paid)])}</span>` : ''}</div>` : '';
   function settlePay(rec, max, rv, title, ref) {
     if (!rv || rv.status !== 'approved' || !(max > 0)) return 0;
@@ -1608,7 +1612,7 @@
   }
   function isLate(id) { const due = dueOf(id); if (!due) return false; const at = deliveredAt(id); return at ? at > due : Date.now() > due; }
   // Si s'entrega tard, el client només paga una part del que toca segons la nota
-  const payMax = (id, max) => isLate(id) ? Math.round(max * ENT().latePayPct / 100) : max;
+  const payMax = (id, max) => { const m = Math.round(max * (1 + cmProjBonus() / 100)); return isLate(id) ? Math.round(m * ENT().latePayPct / 100) : m; };
   const WDAYS = () => [T('diumenge'), T('dilluns'), T('dimarts'), T('dimecres'), T('dijous'), T('divendres'), T('dissabte')];
   const dueTxt = (d) => `${WDAYS()[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
   const dayDiff = (d) => { const n = new Date(); return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); };
@@ -2849,11 +2853,24 @@
     if (S.prog !== before) { save(); if (S.classe) setTimeout(queueSync, 0); }
     return S;
   }
+  // Partides d'abans que les captures donessin diners: es paguen un sol cop els Comerçmons ja capturats (no l'inicial)
+  function cmPagaAnteriors() {
+    if (S.cmPagat) return;
+    S.cmPagat = true;
+    const st = S.cm, ids = st && st.owned ? Object.keys(st.owned).filter(id => id !== st.starter && GD.cmById(id)) : [];
+    const total = ids.reduce((a, id) => a + ((CMC().CAPTURE_MONEY || {})[GD.cmById(id).rarity] || 0), 0);
+    if (total > 0) {
+      applyFx({ money: total, fee: false, src: 'cm', ref: 'anteriors', log: T('Recompensa pels {0} Comerçmons que ja havia capturat: {1}.', [ids.length, eur(total)]) }, true);
+      setTimeout(() => toast(T('🐾 Ara capturar Comerçmons dona diners: cobres {0} pels {1} que ja tenies.', [eur(total), ids.length]), 'good'), 1200);
+    }
+    save();
+  }
   function continueGame(fromCloud) {
     S = loadSave();
     if (!S) return titleScreen();
     if (acc && !mineSave(S)) { S = null; return titleScreen(); }
     S = upgradeSave(S);
+    cmPagaAnteriors();
     if (!S.econ) { econ().inici = true; econPush('inici', 'inici', 3000); }
     applyPlayer();
     if (S.syncPending) queueSync();

@@ -19,6 +19,9 @@ GD.CM = {
   BATTLE_SIZE: 5,         // Comerçmons per als combats (fase de combats)
   XP_SHARE: 0.4,          // part de l'experiència del jugador que reben els Comerçmons de l'equip
   TRAIN_XP: 90,           // experiència de l'entrenament diari (un per Comerçmon i dia)
+  CAPTURE_MONEY: { comu: 150, pococ: 250, rar: 400, epic: 700, lleg: 1500 }, // diners per captura segons la raresa
+  PROJ_BONUS_PER: 2,      // plus (%) als pagaments de projectes i webs per cada Comerçmon que tens…
+  PROJ_BONUS_MAX: 30,     // …fins a aquest màxim
   BONUS_CAP: 25,          // límit (%) de bonificació per a cada tipus d'activitat
   FORM_MULT: [1, 1.5, 2], // la bonificació passiva creix amb cada evolució
   // Multiplicador d'estadístiques de cada forma segons quantes formes té l'espècie (la forma final sempre val 1,8)
