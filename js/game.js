@@ -1689,7 +1689,7 @@
   function projStatus(p) {
     const r = projRec(p.id);
     if (r && r.review && r.review.status === 'approved') return 'approved';
-    if (!S.done[p.after]) return 'locked';
+    if (!S.done[p.after] && !dueOf(p.id)) return 'locked'; // si el grup ja té data d'entrega, es pot fer encara que no s'hagi arribat al capítol
     if (!r || !r.v) return 'todo';
     if (r.review && r.review.status === 'changes' && r.review.v >= r.v) return 'changes';
     return 'sent';

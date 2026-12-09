@@ -6,6 +6,8 @@
    CM10-2B i CM10-2A van al mateix ritme (mateixes dates des del 27/11); CM20-2, els dijous.
    Can Jordi es lliura la setmana del 23/11 perquè l'alumnat avanci la campanya fins al capítol 2.2 (Bellmunt, 1/12).
    Bellmunt (capítol 2.2) s'entrega el dimecres 2/12 (CM20-2, el dijous 3/12) i la web 2 (restaurant amb reserves) el divendres 4/12, tots els grups.
+   La web 3 s'entrega el diumenge 13/12 (tots els grups). Per buidar el RA2 s'han tret del calendari les webs 6, 7 i 8
+   (es poden fer igualment al Taller, sense data ni penalització). Les tasques del RA1 es mantenen.
    S'han saltat les vacances de Nadal (21/12–7/1) i el festiu del 8/12. */
 window.GD = window.GD || {};
 
@@ -17,14 +19,11 @@ GD.entregues = {
     'local-jordi': '2026-11-27',
     'b2b-miquel': '2026-12-02',
     'web-2': '2026-12-04',
-    'web-3': '2026-12-09',
+    'web-3': '2026-12-13',
     'web-4': '2026-12-15',
     'continguts-berta': '2026-12-15',
     'web-5': '2027-01-12',
-    'web-6': '2027-01-12',
-    'franca-amelie': '2027-01-19',
-    'web-7': '2027-01-19',
-    'web-8': '2027-01-26'
+    'franca-amelie': '2027-01-19'
   },
   'CM10-2A': {
     'pla-forn': '2026-11-24',
@@ -33,14 +32,11 @@ GD.entregues = {
     'local-jordi': '2026-11-27',
     'b2b-miquel': '2026-12-02',
     'web-2': '2026-12-04',
-    'web-3': '2026-12-09',
+    'web-3': '2026-12-13',
     'web-4': '2026-12-15',
     'continguts-berta': '2026-12-15',
     'web-5': '2027-01-12',
-    'web-6': '2027-01-12',
-    'franca-amelie': '2027-01-19',
-    'web-7': '2027-01-19',
-    'web-8': '2027-01-26'
+    'franca-amelie': '2027-01-19'
   },
   'CM20-2': {
     'pla-forn': '2026-11-12',
@@ -49,14 +45,11 @@ GD.entregues = {
     'local-jordi': '2026-11-26',
     'b2b-miquel': '2026-12-03',
     'web-2': '2026-12-04',
-    'web-3': '2026-12-10',
+    'web-3': '2026-12-13',
     'web-4': '2026-12-17',
     'continguts-berta': '2026-12-17',
     'web-5': '2027-01-14',
-    'web-6': '2027-01-14',
-    'franca-amelie': '2027-01-21',
-    'web-7': '2027-01-21',
-    'web-8': '2027-01-28'
+    'franca-amelie': '2027-01-21'
   }
 };
 
