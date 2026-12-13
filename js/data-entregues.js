@@ -8,6 +8,7 @@
    Bellmunt (capítol 2.2) s'entrega el dimecres 2/12 (CM20-2, el dijous 3/12) i la web 2 (restaurant amb reserves) el divendres 4/12, tots els grups.
    La web 3 s'entrega el diumenge 13/12 (tots els grups). Per buidar el RA2 s'han tret del calendari les webs 6, 7 i 8
    (es poden fer igualment al Taller, sense data ni penalització). Les tasques del RA1 es mantenen.
+   CM20-2 no juga fins a la setmana de l'11/1: les seves entregues pendents passen als dijous 14/1, 21/1, 28/1 i 4/2.
    S'han saltat les vacances de Nadal (21/12–7/1) i el festiu del 8/12. */
 window.GD = window.GD || {};
 
@@ -45,11 +46,11 @@ GD.entregues = {
     'local-jordi': '2026-11-26',
     'b2b-miquel': '2026-12-03',
     'web-2': '2026-12-04',
-    'web-3': '2026-12-13',
-    'web-4': '2026-12-17',
-    'continguts-berta': '2026-12-17',
-    'web-5': '2027-01-14',
-    'franca-amelie': '2027-01-21'
+    'web-3': '2027-01-14',
+    'web-4': '2027-01-21',
+    'continguts-berta': '2027-01-21',
+    'web-5': '2027-01-28',
+    'franca-amelie': '2027-02-04'
   }
 };
 
